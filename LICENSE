@@ -1,0 +1,22 @@
+FaceMaker V0.0.1
+Copyright (c) 2026 morssute-svg
+
+The following licenses apply by file type to material owned by this project.
+
+All Python scripts (*.py) are free software. You can redistribute them
+and/or modify them under the terms of the GNU General Public License as
+published by the Free Software Foundation, either version 3 of the License,
+or (at your option) any later version (SPDX GPL-3.0-or-later).
+
+These scripts are distributed in the hope that they will be useful, but
+WITHOUT ANY WARRANTY, without even the implied warranty of MERCHANTABILITY
+or FITNESS FOR A PARTICULAR PURPOSE. See LICENSES/GPL-3.0-or-later.txt for
+the full terms of the GNU General Public License version 3.
+
+All other project-owned material, including the web interface, inline icons,
+parameter presets, Node.js tools, Windows launchers, PowerShell scripts and
+documentation, is licensed under the MIT License (SPDX MIT). See
+LICENSES/MIT.txt for the full terms.
+
+The license for each file is determined by the rules above. Third-party
+materials and external dependencies retain their own terms. See THIRD_PARTY.md.

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>FaceMakerV0.0.1</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="multiview.css">
+  <link rel="stylesheet" href="expression.css">
+  <script defer src="model.js"></script>
+  <script defer src="anatomy.js"></script>
+  <script defer src="groom.js"></script>
+  <script defer src="portrait.js"></script>
+  <script defer src="expressions.js"></script>
+  <script defer src="viewer.js"></script>
+  <script defer src="photo-contour.js"></script>
+  <script defer src="photo-fit.js"></script>
+  <script defer src="photo-look.js"></script>
+  <script defer src="blender-export.js"></script>
+  <script defer src="expression-export.js"></script>
+  <script defer src="photo-choices.js"></script>
+  <script defer src="photo-ui.js"></script>
+  <script defer src="multiview-fit.js"></script>
+  <script defer src="turn-video.js"></script>
+  <script defer src="view-calibration.js"></script>
+  <script defer src="multiview-ui.js"></script>
+  <script defer src="ui.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="open-icon" viewBox="0 0 24 24">
+      <path d="M3 18V6a2 2 0 0 1 2-2h4l2 3h7a2 2 0 0 1 2 2M3 19l2.5-8h17l-2.6 8.2a1 1 0 0 1-1 .8H4a1 1 0 0 1-1-1Z"/>
+    </symbol>
+    <symbol id="save-icon" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>
+    </symbol>
+    <symbol id="photo-icon" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/>
+    </symbol>
+    <symbol id="cube-icon" viewBox="0 0 24 24">
+      <path d="M3 7 12 2 21 7V17L12 22 3 17ZM3 7 12 12 21 7M12 12V22"/>
+    </symbol>
+    <symbol id="rotate-icon" viewBox="0 0 24 24">
+      <path d="M9 16c-4-.6-7-2.1-7-4s3-3.4 7-4M15 8c4 .6 7 2.1 7 4s-3 3.5-7 4m3-3-3 3 3 2.7M12 3v18"/>
+    </symbol>
+    <symbol id="mouse-icon" viewBox="0 0 24 24">
+      <rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>
+    </symbol>
+    <symbol id="compare-icon" viewBox="0 0 24 24">
+      <path d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4M12 2v20"/>
+    </symbol>
+    <symbol id="eyes-icon" viewBox="0 0 32 32">
+      <path d="M2 16q14-17 28 0Q16 33 2 16Z"/><circle cx="16" cy="16" r="5"/>
+    </symbol>
+    <symbol id="nose-icon" viewBox="0 0 32 32">
+      <path d="M13 4c.2 6.6-1.7 10.2-4.4 14.2m10.4-14c.2 4.2.6 7.2 2.1 10.4M8 14.5c-4 4-5.2 9.2 1.2 9.2m14.8-9.2c4 4 5.2 9.2-1.2 9.2M9 21.6c3 0 4.1 3.9 7 3.9s4-3.9 7-3.9"/>
+    </symbol>
+    <symbol id="mouth-icon" viewBox="0 0 32 32">
+      <path d="M2 16c5-1.4 8.2-6.9 11.6-5.5l2.4 1.2 2.4-1.2C21.8 9.1 25 14.6 30 16c-3 5-8.3 8-14 8S5 21 2 16Zm0 0c6.9 1.3 8.4-.3 14-.3s7.1 1.6 14 .3"/>
+    </symbol>
+    <symbol id="face-icon" viewBox="0 0 32 32">
+      <path d="M6 9c0-3.3 4-6 10-6s10 2.7 10 6c0 5.3-.7 10.4-1.9 12.5-1.1 2-6.1 7-8.1 7s-7-5-8.1-7C6.7 19.4 6 14.3 6 9Z"/>
+      <path d="M10 12.4q2-1 3 0m6 0q1-1 3 0M14 21h4"/>
+    </symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24">
+      <path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/>
+    </symbol>
+    <symbol id="undo-icon" viewBox="0 0 24 24">
+      <path d="m9 5-6 6 6 6M3 11h10c5 0 7 2.5 8 7"/>
+    </symbol>
+    <symbol id="tip-icon" viewBox="0 0 24 24">
+      <path d="M9 17c0-4-4-4.5-4-9a7 7 0 0 1 14 0c0 4.5-4 5-4 9ZM10 21h4"/>
+    </symbol>
+    <symbol id="search-icon" viewBox="0 0 24 24">
+      <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+    </symbol>
+    <symbol id="pan-icon" viewBox="0 0 24 24">
+      <path d="m9 5 3-3 3 3m-3-3v20m-3-3 3 3 3-3M5 9l-3 3 3 3m-3-3h20m-3-3 3 3-3 3"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="11"/>
+        <path d="M11 26C5 13 12 5 23 7m-3 4c0 6 3 7 5 9.5l-3 1c0 5-2 8-8 6m-2-13c3-1 4-1 5 0m-4 3h2"/>
+      </svg>
+      <h1>FaceMaker<span>V0.0.1</span></h1>
+    </div>
+    <div class="document">
+      <bdi id="filename">未命名作品</bdi>
+      <span id="status" hidden></span>
+    </div>
+    <div class="files">
+      <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" autocomplete="off" hidden>
+      <button id="photo" title="从本机选择一张照片，仅在本页内存中处理" disabled>
+        <svg aria-hidden="true"><use href="#photo-icon"/></svg>照片建模
+      </button>
+      <button id="multi" title="多张照片或一段转头视频，在本机联合建模" disabled>
+        <svg aria-hidden="true"><use href="#rotate-icon"/></svg>多角度建模
+      </button>
+      <button id="refine" title="下载当前三维作品，再用一键精修.cmd 离线出图" disabled>
+        <svg aria-hidden="true"><use href="#cube-icon"/></svg>Blender 精修
+      </button>
+      <input id="file" type="file" accept=".json" hidden>
+      <button id="open" title="打开本机的 .facemaker.json 参数文件 · Ctrl + O" disabled>
+        <svg aria-hidden="true"><use href="#open-icon"/></svg>打开作品
+      </button>
+      <button id="save" class="primary" title="下载新副本（.facemaker.json） · Ctrl + S" disabled>
+        <svg aria-hidden="true"><use href="#save-icon"/></svg>另存作品
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="stage" aria-label="三维预览">
+      <canvas id="portrait" aria-label="拖动旋转脸部，滚轮缩放，按住 Shift 拖动平移"></canvas>
+      <div class="gestures">
+        <span><svg aria-hidden="true"><use href="#rotate-icon"/></svg>拖动旋转</span>
+        <span><svg aria-hidden="true"><use href="#mouse-icon"/></svg>滚轮缩放</span>
+        <span><svg aria-hidden="true"><use href="#pan-icon"/></svg>Shift 拖动平移</span>
+      </div>
+      <button id="compare" type="button" title="按住查看初始形态和外观，松开返回作品" aria-pressed="false" disabled>
+        <svg aria-hidden="true"><use href="#compare-icon"/></svg><span>按住对比</span>
+      </button>
+      <div class="views" role="group" aria-label="切换视角">
+        <div>
+          <button data-view="front" aria-pressed="true" disabled>正面</button>
+          <button data-view="threeQuarter" aria-pressed="false" disabled>侧前方</button>
+          <button data-view="profile" aria-pressed="false" disabled>侧面</button>
+          <button data-view="leftProfile" aria-pressed="false" disabled>另一侧</button>
+          <button data-view="back" aria-pressed="false" disabled>背面</button>
+        </div>
+        <div>
+          <svg aria-hidden="true"><use href="#search-icon"/></svg>
+          <button data-view="eyes" aria-pressed="false" disabled>眼部</button>
+          <button data-view="skin" aria-pressed="false" disabled>皮肤</button>
+          <button data-view="hairline" aria-pressed="false" disabled>发际线</button>
+        </div>
+      </div>
+      <div id="loading" role="status">正在载入本地头模…</div>
+      <noscript>请用启用了 JavaScript 和 WebGL 的浏览器打开本页。</noscript>
+    </section>
+
+    <aside aria-labelledby="heading">
+      <div class="panel" data-mode="basic">
+        <div class="heading">
+          <h2 id="heading">面部调整</h2>
+          <button id="count" aria-pressed="false" title="只看已调整的参数" disabled>载入中</button>
+        </div>
+        <div id="modes" role="group" aria-label="调整方式">
+          <button data-mode="basic" aria-pressed="true">常用</button>
+          <button data-mode="detail" aria-pressed="false">精调</button>
+          <button data-mode="look" aria-pressed="false">外观</button>
+          <button data-mode="expression" aria-pressed="false" disabled>表情</button>
+          <button data-mode="preset" aria-pressed="false">预设</button>
+        </div>
+        <label class="search">
+          <svg aria-hidden="true"><use href="#search-icon"/></svg>
+          <input id="search" type="search" autocomplete="off" aria-label="搜索全部参数" placeholder="搜索参数，如鼻尖、左右、发型">
+        </label>
+        <div id="groups" role="group" aria-label="选择部位"></div>
+        <section id="expression-tools" aria-label="表情组合与复位" hidden>
+          <div id="moods" role="group" aria-label="试用组合，替换全部新增表情"></div>
+          <div class="expression-actions">
+            <label title="调整一侧时让另一侧跟到相同数值，单项复位仍只清该侧"><input id="mirror" type="checkbox">双侧联动</label>
+            <button id="group-zero">本组归零</button>
+            <button id="expression-zero" title="只清除 21 项，保留浅笑和视线">清空新增表情</button>
+          </div>
+          <div class="expression-actions">
+            <button id="relax" title="保留脸型、造型和灯光">完全放松（含浅笑、视线）</button>
+            <button id="editable" title="下载 .fmexpr，交给生成可编辑工程.cmd" disabled>导出可编辑工程</button>
+          </div>
+        </section>
+        <div class="tip">
+          <svg aria-hidden="true"><use href="#tip-icon"/></svg><span id="tip"></span>
+        </div>
+        <div id="controls"></div>
+        <section id="presets" aria-label="人物预设" hidden>
+          <div class="scope" role="group" aria-label="套用预设的范围">
+            <button data-scope="all" aria-pressed="true" title="替换全部形态、表情、视线、外观与灯光">整套</button>
+            <button data-scope="shape" aria-pressed="false" title="替换脸型和五官，保留当前表情、视线和外观">只换形态</button>
+            <button data-scope="look" aria-pressed="false" title="保留脸型、五官、表情、视线和灯光">仅用外观</button>
+          </div>
+          <div id="collection"></div>
+        </section>
+      </div>
+      <div class="actions">
+        <button id="undo" title="撤销上一步 · Ctrl + Z" disabled>
+          <svg aria-hidden="true"><use href="#undo-icon"/></svg>撤销
+        </button>
+        <button id="redo" title="重做 · Ctrl + Y" disabled>
+          <svg class="mirror" aria-hidden="true"><use href="#undo-icon"/></svg>重做
+        </button>
+        <button id="reset" title="恢复全部形态、外观和表情，可以撤销" disabled>
+          <svg aria-hidden="true"><use href="#reset-icon"/></svg>全部重置
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <template id="parameter">
+    <fieldset class="parameter">
+      <small hidden></small>
+      <div class="label">
+        <label></label>
+        <button class="single">
+          <svg aria-hidden="true"><use href="#reset-icon"/></svg>
+        </button>
+      </div>
+    </fieldset>
+  </template>
+  <template id="slider">
+    <div class="stepper">
+      <button class="minus">−</button>
+      <input class="number" type="text" role="spinbutton" inputmode="decimal" autocomplete="off" spellcheck="false">
+      <button class="plus">+</button>
+    </div>
+    <input type="range">
+    <div class="ends"><span></span><span></span></div>
+  </template>
+  <dialog id="confirm-open" aria-labelledby="question">
+    <form method="dialog">
+      <h2 id="question">打开另一份作品？</h2>
+      <p><bdi id="incoming"></bdi></p>
+      <p>请先确认当前调整已另存。打开后可以撤销，关闭页面后撤销记录会清空。</p>
+      <div class="choices">
+        <button value="cancel" autofocus>取消</button>
+        <button value="open" class="primary">继续打开</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="editable-help" aria-labelledby="editable-title">
+    <h2 id="editable-title">可编辑表情工程</h2>
+    <p id="editable-progress" role="status"></p>
+    <p>首选 <b>生成可编辑工程.cmd</b>，双击选 <b>.fmexpr</b>。<br>到「表情工程成品」查看。同一包也可选<br><b>保色肤质精修.cmd</b> → 保色表情成品<br><b>柔化肤色精修.cmd</b> → 柔化表情成品</p>
+    <p>含三维模型，请妥善保管。原作不变，预览与成片有别。<br>请再点「另存作品」以便重开。工作台不能打开此包。</p>
+    <div class="choices"><button class="primary" autofocus>知道了</button></div>
+  </dialog>
+  <dialog id="export-help" aria-labelledby="export-title">
+    <h2 id="export-title">Blender 精修</h2>
+    <p>按 Ctrl + J 查收 <b>.fmrender</b>。<br>同一包可拖到以下任一命令。</p>
+    <p>首选 <b>一键精修.cmd</b> → 精修成品<br><b>保色肤质精修.cmd</b> → 保色静态成品<br><b>柔化肤色精修.cmd</b> → 柔化静态成品</p>
+    <p>含三维模型，请妥善保管。原作不变，预览与成片有别。<br>请再点「另存作品」以便重开。工作台不能打开此包。</p>
+    <div class="choices"><button class="primary" autofocus>知道了</button></div>
+  </dialog>
+  <dialog id="photo-failure" aria-label="无法读取照片">
+    <h2>无法读取照片</h2>
+    <p id="photo-error"></p><p>当前作品保持不变。</p>
+    <div class="choices"><button class="primary" autofocus>返回</button></div>
+  </dialog>
+  <dialog id="photo-dialog" aria-labelledby="photo-title">
+    <div class="photo-top">
+      <h2 id="photo-title">照片建模</h2>
+      <ol><li>1　框选人脸</li><li>2　校对五官</li><li>3　对照预览</li></ol>
+      <button id="photo-cancel">取消</button>
+    </div>
+    <div class="photo-work">
+      <div class="photo-media">
+        <div class="photo-frame">
+          <canvas id="photo-canvas" width="0" height="0" tabindex="0" aria-label="照片选区。拖动框选单张脸，校对时可用方向键微调选中的点，Delete 移除"></canvas>
+          <span id="photo-legend" hidden>● 照片　<span>＋ 模型</span></span>
+        </div>
+        <div class="photo-frame" id="photo-model" hidden>
+          <span id="photo-state">同尺度 · 拖动转头</span>
+        </div>
+        <div class="photo-tools">
+          <button id="photo-minus" aria-label="缩小照片">−</button>
+          <button id="photo-reset" title="显示整张照片">全图</button>
+          <button id="photo-plus" aria-label="放大照片">＋</button>
+          <button id="photo-focus">看选区</button>
+          <button id="photo-pan" aria-pressed="false">平移</button>
+          <button id="photo-rotate">右转 90°</button>
+          <button id="photo-overlay" aria-pressed="true" hidden>轮廓与点</button>
+          <button id="photo-blend" aria-pressed="false" hidden>叠看</button>
+          <label id="photo-alpha" hidden>模型<input id="photo-opacity" type="range" min="0" max="100" value="50" aria-label="模型不透明度"></label>
+          <button id="photo-front" hidden>恢复对齐</button>
+        </div>
+      </div>
+      <div class="photo-side">
+        <div class="photo-info">
+          <section id="mv-result" hidden>
+            <h3 id="mv-mode"></h3>
+            <div id="mv-angles" aria-label="按视角对照"></div>
+            <p id="mv-status"></p>
+            <details id="mv-points"><summary>采用、跳过和待复核的标记</summary><p></p></details>
+            <div id="mv-switches" aria-label="切换附图参与并重新计算"></div>
+          </section>
+          <section id="photo-crop">
+            <h3>只框一张正脸</h3>
+            <div class="photo-recovery" id="photo-reselect" hidden>
+              <button id="photo-restore">撤回重选</button>
+              <span>可恢复原框和标记。再次建议定位、手动定位或旋转后，旧标记和撤销记录将清空。</span>
+            </div>
+            <p>从发顶到颈根，左右留出脸侧，避开黑边、字幕和其他人。侧脸或遮挡较多时请换图。</p>
+            <p>拖出新框。拖动框角改大小，拖中心标记移动。滚轮缩放，按住 Shift 拖动平移。</p>
+            <div class="photo-pair"><button id="photo-top-half">选上半张</button><button id="photo-bottom-half">选下半张</button></div>
+            <div class="photo-pair">
+              <button id="photo-auto-box">重选去黑边区域</button>
+              <button id="photo-full-box" hidden>恢复完整范围</button>
+            </div>
+            <p>上下拼图请只取一张。建议点可逐个修正，也可以直接手动定位。</p>
+          </section>
+          <section id="photo-mark" hidden>
+            <h3 id="photo-progress"></h3>
+            <p id="photo-chin" hidden>下巴底看前端下方的转弯处。看不清或有两道暗边，先留原点，预览时转头核对。</p>
+            <div class="photo-recovery" id="photo-empty" hidden>
+              <button id="photo-shrink">试着缩框</button>
+              <span>没有找到可靠的点。正脸居中、四周有空时可试一次，或直接手动标记。</span>
+            </div>
+            <p>按画面左右。拖点修正，或选名称再点照片。橙色请复核，绿色已手调。</p>
+            <p id="photo-hint"></p>
+            <div id="photo-required" class="dot-list"></div>
+            <p id="photo-guide" hidden></p>
+            <p class="photo-tips">先修明显错的一侧。白色颧颊点落在耳朵上也要修。看清才拖到脸缘，头发遮挡别猜，可移除此点。再核对下颌转折、下巴和颈根。</p>
+            <div class="photo-pair"><button id="photo-remove">移除此点</button><button id="photo-undo">撤销修点</button></div>
+            <details id="photo-optional"><summary>校对脸侧、下颌、颈部及五官细节</summary><div class="dot-list"></div></details>
+          </section>
+          <section id="photo-check" hidden>
+            <h3>选择要采用的效果</h3>
+            <div class="photo-pair" id="photo-modes">
+              <button id="photo-shape" aria-pressed="true">只拟合脸型</button>
+              <button id="photo-both" aria-pressed="false">同时参考外观</button>
+            </div>
+            <p id="photo-summary"></p>
+            <div id="photo-looks"></div>
+            <label class="photo-hair">发型<select id="photo-hair" aria-label="试换发型"></select></label>
+            <div class="photo-pair"><button id="photo-keep">保留当前造型</button><button id="photo-undo-look">撤销选择</button></div>
+            <p id="photo-tips" class="photo-tips"></p>
+            <p id="photo-deviation"></p>
+          </section>
+        </div>
+        <div class="photo-nav">
+          <div id="photo-note" role="status" aria-live="polite"></div>
+          <small>仅在本页内存中处理，退出后释放照片。</small>
+          <div class="photo-pair"><button id="photo-back">上一步</button><button id="photo-next" class="primary">建议定位</button></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="mv-dialog" aria-labelledby="mv-title">
+    <div class="photo-top">
+      <h2 id="mv-title">多角度建模</h2>
+      <span>同一个人 · 表情放松 · 少遮挡</span>
+      <button id="mv-cancel">取消</button>
+    </div>
+    <div id="mv-work">
+      <div id="mv-board">
+        <div id="mv-screen">
+          <div id="mv-intro">
+            <svg aria-hidden="true"><use href="#rotate-icon"/></svg>
+            <h2>先用一张正脸和一张侧面</h2>
+            <p>可以从任意一侧开始。拍摄时平视镜头，慢慢转头，露出耳前、下巴和颈部。</p>
+            <div class="photo-pair">
+              <button id="mv-photos"><svg aria-hidden="true"><use href="#photo-icon"/></svg>多张照片</button>
+              <button id="mv-video"><svg aria-hidden="true"><use href="#rotate-icon"/></svg>转头视频</button>
+            </div>
+            <small>静态 JPEG、PNG、WebP · 每张 ≤ 20 MB<br>MP4、MOV、WebM · ≤ 30 秒、128 MB</small>
+          </div>
+          <canvas id="mv-preview" width="0" height="0" aria-label="所选照片或视频帧" hidden></canvas>
+          <span id="mv-badge" hidden></span>
+        </div>
+        <div id="mv-timeline" hidden>
+          <div id="mv-thumbs"></div>
+          <div id="mv-seek"><output id="mv-time"></output><input id="mv-range" aria-label="拖动取帧" type="range" min="0" step="0.001" value="0" autocomplete="off"><button id="mv-stop">关闭视频</button></div>
+          <small id="mv-coverage"></small>
+        </div>
+        <div id="mv-tools" hidden>
+          <button id="mv-add">加照片</button><button id="mv-movie">选视频</button>
+          <button id="mv-resume" hidden>继续选帧</button>
+          <button id="mv-stop-load" hidden>取消读取</button>
+        </div>
+        <input type="file" id="mv-images" multiple hidden autocomplete="off" accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp">
+        <input type="file" id="mv-file" hidden autocomplete="off" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
+      </div>
+      <div class="photo-side">
+        <div class="photo-info">
+          <h3 id="mv-count">准备视角</h3>
+          <p id="mv-guide">选一张近正脸，再选任一斜侧或侧面，最多五张。按画面中鼻尖朝向标角度，逐张框选并复核建议点。</p>
+          <section id="mv-edit" hidden>
+            <label for="mv-kind">画面中的鼻尖朝向</label>
+            <select id="mv-kind" autocomplete="off"></select>
+            <button id="mv-keep" hidden>加入这一帧</button>
+            <div id="mv-actions">
+              <button id="mv-mark">框选与校对</button>
+              <button id="mv-toggle" hidden>暂不使用</button>
+              <div class="photo-pair"><button id="mv-replace">换照片</button><button id="mv-remove">删除</button></div>
+            </div>
+          </section>
+          <div id="mv-list" role="group" aria-label="已选视角"></div>
+          <p id="mv-explain">斜侧约 45°，还能看到另一只眼。侧面约 90°，鼻尖在外轮廓上。镜像画面也按看到的方向选。</p>
+        </div>
+        <div class="photo-nav">
+          <div id="mv-note" role="status"></div>
+          <small>照片、视频和标记只在本页内存中使用。关闭建模后释放。</small>
+          <button id="mv-next" class="primary" disabled>生成联合预览</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <div id="message" role="status" aria-live="polite"></div>
+</body>
+</html>

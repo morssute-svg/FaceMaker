@@ -1,0 +1,2 @@
+# 离线验收与启动器校验文件原始字节。保留各文件已有的换行和 BOM。
+* -text whitespace=trailing-space,space-before-tab,cr-at-eol

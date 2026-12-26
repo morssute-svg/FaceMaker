@@ -1,0 +1,56 @@
+{
+  "model": {
+    "studio/model.js": {
+      "bytes": 8805002,
+      "sha256": "9705574a87bb08c7178b4dbcd96f1a58773c6943716e110a8d76f2ab121f079a"
+    }
+  },
+  "referenceTemplate": "1235d2e72b4ce88ed5c53a30de6fa6db5a7719833a3565bb01932cb886171e75",
+  "geometrySha256": "ae77ee183f2dbf78464efe39f448be212f594ec0309830165d2c5d9a6c4346b1",
+  "runtime": {
+    ".runtime/blender-4.5.18-windows-x64/blender.exe": {
+      "bytes": 96115160,
+      "sha256": "8959b9801e03f57181df777b851119c82259820bc765e43754bffb0468b4254f"
+    }
+  },
+  "archive": {
+    ".runtime/blender-4.5.18-windows-x64.zip": {
+      "bytes": 398359975,
+      "sha256": "a30713554b8fe83e92114d7792a75cbc5204333b6edd886852c82195572a6c34"
+    }
+  },
+  "templateInputs": {
+    "scripts/extract.py": {
+      "bytes": 2788,
+      "sha256": "8c7758722b62926b468e2f596465d5c9b00c3792fcd5d587510b64b3218d81b6"
+    },
+    "scripts/export_studio.py": {
+      "bytes": 7790,
+      "sha256": "edda6cf8ba11908da77f226838cd0e6c6fd258f56ee6d612c3aae20c81351290"
+    },
+    "scripts/test_geometry.py": {
+      "bytes": 4922,
+      "sha256": "6e2553ea51b97510330026862d17fcce2a70098f12589b9958527658f1a9d161"
+    },
+    "scripts/build.py": {
+      "bytes": 7026,
+      "sha256": "b24972239bf92e477b90ce13539bb6cf937152623ab4dfa45393d6cf36780063"
+    },
+    "scripts/model.py": {
+      "bytes": 6366,
+      "sha256": "e405bac928371439a4807fa09e0d548bb50ded72f25d4c96cc9caccada1f12d4"
+    },
+    "scripts/brows.py": {
+      "bytes": 2983,
+      "sha256": "1f71b32a330ae3ba110b7cfd8ac3135d1511f4119577bcd9fb4280ef9a610e7a"
+    },
+    "scripts/verify.py": {
+      "bytes": 6471,
+      "sha256": "771f92575a1ebd5845a93d925da2be3270f0b6327eebbd459c48f47b4f9b6fc5"
+    },
+    "facemaker_ui/__init__.py": {
+      "bytes": 3609,
+      "sha256": "07a4a8a7f50b8a42285e300d7258056c6a0fccd22ea037bade8a08f73ebee2d3"
+    }
+  }
+}

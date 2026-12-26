@@ -1,0 +1,10 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+if "%~1"=="" exit /b 1
+set "FM_PICTURES=%~f1"
+set "FM_LABELS=%~dp0labels.txt"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command ^
+ "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Drawing; $words=[IO.File]::ReadAllLines($env:FM_LABELS,[Text.Encoding]::UTF8); Set-Location -LiteralPath $env:FM_PICTURES; $font=[Drawing.Font]::new('Microsoft YaHei UI',25,[Drawing.FontStyle]::Bold,[Drawing.GraphicsUnit]::Pixel); $small=[Drawing.Font]::new('Microsoft YaHei UI',18,[Drawing.GraphicsUnit]::Pixel); $accent=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(130,227,206)); $ink=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(241,245,248));" ^
+ "function Write-FaceMakerSheet($name,$rowCount,$titleIndex,$order,$labelIndex){ $out=Join-Path $env:FM_PICTURES ($name+'.png'); if(Test-Path -LiteralPath $out){throw 'Contact sheet already exists'}; $canvas=[Drawing.Bitmap]::new(1232,(126+680*$rowCount)); $g=[Drawing.Graphics]::FromImage($canvas); $g.Clear([Drawing.Color]::FromArgb(18,29,39)); $g.InterpolationMode='HighQualityBicubic'; $g.TextRenderingHint='AntiAliasGridFit'; $g.DrawString('FaceMaker     /     01',$small,$accent,25,19); $g.DrawString($words[$titleIndex],$small,$ink,632,19); $g.DrawString($words[$labelIndex],$font,$ink,24,55); $g.DrawString($words[$labelIndex+1],$font,$ink,631,55); $g.FillRectangle($accent,26,99,56,3); $g.FillRectangle($accent,633,99,56,3); for($i=0;$i -lt $order.Count;$i++){ $image=[Drawing.Image]::FromFile((Join-Path $env:FM_PICTURES ($order[$i]+'.png'))); $g.DrawImage($image,[int](24+596*($i -band 1)),[int](110+680*[Math]::Floor($i/2)),588,672); $image.Dispose() }; $canvas.Save($out,[Drawing.Imaging.ImageFormat]::Png); $g.Dispose();$canvas.Dispose();Write-Output $out };" ^
+ "Write-FaceMakerSheet 'comparison' 2 4 @('neutral-front','demo-front','neutral-turn','demo-turn') 0; Write-FaceMakerSheet 'profiles' 1 5 @('neutral-side','demo-side') 0; Write-FaceMakerSheet 'limits' 1 6 @('min','max') 2"
+exit /b %errorlevel%
